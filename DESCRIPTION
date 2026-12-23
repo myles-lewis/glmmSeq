@@ -38,7 +38,8 @@ Suggests:
     rmarkdown,
     DESeq2,
     edgeR,
-    glmmTMB
+    glmmTMB,
+    testthat
 VignetteBuilder: knitr
 Depends: R (>= 3.6.0)
 Imports:
