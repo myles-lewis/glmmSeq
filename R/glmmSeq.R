@@ -501,14 +501,20 @@ glmmTMBcore <- function(geneList, fullFormula, reduced, data, family, control,
       }
     }
     
-    newY <- predict(fit, newdata = modelData, re.form = NA)
+    predData <- modelData
+    if (!is.null(offset) && !"offset" %in% colnames(predData)) {
+      predData$offset <- 0
+    }
+    newY <- predict(fit, newdata = predData, re.form = NA)
     a <- designMatrix %*% vcov.
     b <- as.matrix(a %*% t(designMatrix))
     predVar <- diag(b)
+    vc <- VarCorr(fit)$cond
+    reVar <- if (length(vc) > 0) vc[[1]][1, 1] else NA_real_
     newSE <- suppressWarnings(sqrt(predVar))
     newLCI <- exp(newY - newSE * 1.96)
     newUCI <- exp(newY + newSE * 1.96)
-    predictdf <- c(exp(newY), newLCI, newUCI)
+    predictdf <- c(exp(newY), newLCI, newUCI, reVar)
     # rm(fit, data)
     return(list(stats = stats,
                 coef = fixedEffects,
